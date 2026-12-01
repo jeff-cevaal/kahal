@@ -26,7 +26,7 @@ The cluster runs on a single bare-metal server, **`emet`**. The earlier VMs (`tz
 ```
 kahal/
 ├── apps/
-│   ├── base/                   # linkding, miniflux
+│   ├── base/                   # linkding, miniflux, ntfy
 │   └── staging/                # kustomization.yaml (overlay on base)
 ├── clusters/staging/           # Flux entrypoint
 │   ├── flux-system/            # gotk-components, gotk-sync, kustomization, secrets
@@ -34,10 +34,10 @@ kahal/
 │   ├── monitoring.yaml         # Kustomization `monitoring-controllers` -> monitoring/controllers/staging
 │   └── apps.yaml               # Kustomization `apps` -> apps/staging
 ├── infrastructure/controllers/
-│   ├── base/                   # cert-manager, cnpg, renovate
+│   ├── base/                   # barman-cloud, cert-manager, cnpg, garage, renovate, tailscale-operator
 │   └── staging/                # kustomization.yaml (overlay on base)
 ├── monitoring/controllers/
-│   ├── base/                   # kube-prometheus-stack, tailscale-operator
+│   ├── base/                   # kube-prometheus-stack
 │   └── staging/                # kustomization.yaml (overlay on base)
 ├── .sops.yaml                  # SOPS creation rules (Age recipient, encrypted_regex)
 ├── .gitignore

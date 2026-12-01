@@ -29,10 +29,10 @@ Planned: Miniflux for RSS, with Linkding as the long-term archive.
 ## Layout
 
 ```
-apps/             # Workloads (base + staging overlay)
-clusters/staging/ # Flux entrypoint and Kustomizations
-infrastructure/   # Cluster controllers: cert-manager, cnpg, renovate
-monitoring/       # kube-prometheus-stack, Tailscale operator
+apps/                       # Workloads (base + staging overlay)
+clusters/staging/           # Flux entrypoint and Kustomizations
+infrastructure/controllers  # barman-cloud, cert-manager, cnpg, garage, renovate, tailscale-operator
+monitoring/                 # kube-prometheus-stack
 ```
 
 Each component is defined once under `base/` and wired into the cluster through a `staging/` overlay.
