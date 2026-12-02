@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ntfy
+  template:
+    metadata:
+      labels:
+        app: ntfy
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 33
+        runAsUser: 33
+        runAsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: ntfy
+          image: binwiederhier/ntfy:2.33.1
+          args: ["serve"]
+          ports:
+            - containerPort: 8080
+              name: http-ntfy
+
+          resources:
+            limits:
+              memory: 300Mi
+              cpu: 200m
+            requests:
+              cpu: 150m
+              memory: 150Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          envFrom:
+            - configMapRef:
+                name: ntfy-configmap
+            - secretRef:
+                name: ntfy-secrets
+          env:
+            - name: NTFY_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ntfy-db-app
+                  key: uri
+
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: http-ntfy
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: http-ntfy
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: cache-volume
+              mountPath: /var/cache/ntfy
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: cache-volume
+          persistentVolumeClaim:
+            claimName: ntfy-data-pvc
+        - name: tmp
+          emptyDir: {}
+
+      restartPolicy: Always

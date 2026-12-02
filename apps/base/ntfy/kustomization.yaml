@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - configmap.yaml
+  - service.yaml
+  - storage.yaml
+  - secrets.yaml
+  - cnpg-database.yaml
+  - object-store.yaml
+  - backup-secrets.yaml
+  - scheduled-backup.yaml
