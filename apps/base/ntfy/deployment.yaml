@@ -23,7 +23,7 @@ spec:
 
       containers:
         - name: ntfy
-          image: binwiederhier/ntfy:2.33.1
+          image: binwiederhier/ntfy:v2.38.3
           args: ["serve"]
           ports:
             - containerPort: 8080
