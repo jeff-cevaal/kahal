@@ -14,6 +14,8 @@ spec:
         name: cnpg
         namespace: cnpg-system
       interval: 12h
-  monitoring:
-    enablePodMonitor: true
-
+  values:
+    monitoring:
+      podMonitorEnabled: true
+      grafanaDashboard:
+        create: true
