@@ -1,0 +1,26 @@
+name: PR notify
+on:
+  pull_request:
+    types: [opened, reopened]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: ntfy.badger-pogona.ts.net
+
+      - name: Send to ntfy
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          curl -fsS \
+            -H "Title: New PR in kahal" \
+            -H "Click: $PR_URL" \
+            -d "$PR_TITLE" \
+            http://ntfy.badger-pogona.ts.net/homelab
