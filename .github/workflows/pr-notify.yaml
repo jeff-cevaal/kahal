@@ -16,11 +16,13 @@ jobs:
 
       - name: Send to ntfy
         env:
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           curl -fsS \
+            -H "Authorization: Bearer $NTFY_TOKEN" \
             -H "Title: New PR in kahal" \
             -H "Click: $PR_URL" \
             -d "$PR_TITLE" \
-            http://ntfy.badger-pogona.ts.net/homelab
+            http://ntfy.badger-pogona.ts.net/kahal
