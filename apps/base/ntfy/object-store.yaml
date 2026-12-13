@@ -17,3 +17,7 @@ spec:
         key: ACCESS_SECRET_KEY
     wal:
       compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_DEFAULT_REGION
+        value: garage
