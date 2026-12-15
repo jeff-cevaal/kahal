@@ -27,6 +27,17 @@ spec:
     prometheus:
       prometheusSpec:
         podMonitorSelectorNilUsesHelmValues: false
+        retention: 30d
+        retentionSize: 18GB
+        storageSpec:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: local-path
+              accessModes: ["ReadWriteOnce"]
+              resources:
+                requests:
+                  storage: 20Gi
+
     grafana:
       admin:
         existingSecret: grafana-admin-credentials
@@ -36,3 +47,19 @@ spec:
         annotations:
           tailscale.com/expose: "true"
           tailscale.com/hostname: grafana
+      persistence:
+        enabled: true
+        type: pvc
+        size: 5Gi
+        storageClassName: local-path
+
+    alertmanager:
+      alertmanagerSpec:
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: local-path
+              accessModes: ["ReadWriteOnce"]
+              resources:
+                requests:
+                  storage: 2Gi      
