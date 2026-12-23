@@ -12,23 +12,27 @@ Homelab Kubernetes, managed with Flux CD. Everything is declared in Git, secrets
 | Secrets | SOPS with Age |
 | Access | Tailscale Kubernetes operator (no public ingress) |
 | Storage | NFS-backed PVCs |
-| Databases | CloudNativePG with Barman Cloud backups |
+| Object storage | Garage (in-cluster S3) |
+| Databases | CloudNativePG |
+| Backups | Barman Cloud plugin to Garage |
+| Security | `restricted` Pod Security on the Garage namespace |
 | Monitoring | kube-prometheus-stack (Prometheus + Grafana) |
+| Alerts | ntfy, with pull request notifications from GitHub Actions |
 | Updates | Renovate |
 
 ## Services
 
-| Service | Tailscale hostname | Port |
+| Service | Tailscale hostname | Port / Name |
 | --- | --- | --- |
 | Linkding (bookmarks) | `linkding` | 9090 |
 | Miniflux (rss) | `miniflux` | 8080 |
 | Grafana (dashboards) | `grafana` | 3000 |
-
-Planned: Miniflux for RSS, with Linkding as the long-term archive.
+| Ntfy (alerts) | `ntfy` | http-ntfy |
 
 ## Layout
 
 ```
+.github/workflows/          # Pull request notifications to ntfy
 apps/                       # Workloads (base + staging overlay)
 clusters/staging/           # Flux entrypoint and Kustomizations
 infrastructure/controllers  # barman-cloud, cert-manager, cnpg, garage, renovate, tailscale-operator
@@ -40,6 +44,10 @@ Each component is defined once under `base/` and wired into the cluster through 
 ## Rebuilding
 
 A rebuild needs three things: this repo, the Flux SSH deploy key, and the SOPS Age key (kept outside the repo). The full bootstrap steps, secrets workflow and known gotchas are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Lessons learned
+
+- **Full disk from failed WAL archiving:** Garage expected the S3 region `garage`, but Barman signed requests with `us-east-1`. WAL files piled up until the disk filled. Matching the region fixed archiving and backups.
 
 ## Notes
 
